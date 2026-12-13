@@ -1,0 +1,32 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "odisseu-agente"
+version = "0.1.0"
+description = "Agente de automação jurídica em Python, gratuito e local: planeja, executa com ferramentas, registra cada passo e para para aprovação humana antes de ação definitiva"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+authors = [{ name = "Natã Assis" }]
+keywords = ["agentes", "mcp", "llm", "automacao", "juridico", "python", "human-in-the-loop"]
+dependencies = ["mcp>=1.0"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+odisseu-agente = "odisseu_agente.cli:main"
+odisseu-agente-mcp = "odisseu_agente.server:main"
+
+[project.urls]
+Homepage = "https://github.com/natan33/odisseu-agente"
+Repository = "https://github.com/natan33/odisseu-agente"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/odisseu_agente"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
