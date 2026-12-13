@@ -63,7 +63,7 @@ def test_habilitacao_pausa_para_aprovacao_e_retoma(agente, tmp_path):
     concluida = agente.aprovar(tarefa["id"])
     assert concluida["status"] == "concluida"
     assert concluida["resultado"]["ultima_saida"]["simulado"] is True
-    assert concluida["resultado"]["passos_executados"] == 6
+    assert concluida["resultado"]["passos_executados"] == 8
 
 
 def test_rejeicao_encerra_sem_efeito(agente):

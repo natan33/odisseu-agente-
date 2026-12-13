@@ -53,7 +53,10 @@ class Agente:
         except OSError:
             pass
         self._fernet = self._carregar_cripto()
-        self.ferramentas = ferramentas or registro_padrao()
+        if ferramentas is None:
+            from .esteira import registro_esteira
+            ferramentas = registro_esteira()
+        self.ferramentas = ferramentas
         self.max_passos = max_passos
         self.timeout_s = timeout_s
         self.tentativas = tentativas

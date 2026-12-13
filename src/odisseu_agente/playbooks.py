@@ -16,6 +16,10 @@ CLIENTE_FICTICIO = {
     "oab": "BA 00.000 (fictícia)",
     "vara": "vara de exemplo (fictícia)",
     "pasta_documentos": "examples/documentos-ficticios",
+    "data_referencia": None,
+    "pergunta_checklist": "o que conferir para habilitar advogado "
+                          "em processo e garantir exclusividade das "
+                          "intimações?",
 }
 
 INTIMACOES_FICTICIAS = [
@@ -37,27 +41,38 @@ MOVIMENTACOES_FICTICIAS = [
 
 
 def _habilitacao(p: dict) -> list[dict]:
+    """Esteira v2: RAG → CNJ → andamento → documentos → minuta →
+    pacote conferido → pausa para aprovação do protocolo."""
     return [
-        {"ferramenta": "consultar_checklist",
-         "argumentos": {"tema": "habilitacao"}},
+        {"ferramenta": "perguntar_rag_esteira",
+         "argumentos": {"pergunta": "{param:pergunta_checklist}",
+                        "tema": "habilitacao"}},
         {"ferramenta": "validar_cnj",
          "argumentos": {"numero": "{param:numero_cnj}"}},
         {"ferramenta": "explicar_cnj",
          "argumentos": {"numero": "{param:numero_cnj}"}},
-        {"ferramenta": "conferir_documentos",
+        {"ferramenta": "consultar_processo_esteira",
+         "argumentos": {"numero": "{param:numero_cnj}",
+                        "data_referencia": "{param:data_referencia}"}},
+        {"ferramenta": "analisar_documentos",
          "argumentos": {"pasta": "{param:pasta_documentos}",
-                        "esperados": ["procuracao",
-                                      "documento-cliente"]}},
+                        "numero_cnj_esperado": "{param:numero_cnj}"}},
         {"ferramenta": "gerar_minuta_habilitacao",
          "argumentos": {"pasta_saida": "{trabalho}",
                         "cliente": "{param:cliente}",
                         "numero_cnj": "{param:numero_cnj}",
                         "advogado": "{param:advogado}",
                         "oab": "{param:oab}", "vara": "{param:vara}"}},
+        {"ferramenta": "montar_pacote_habilitacao",
+         "argumentos": {"pasta_saida": "{trabalho}",
+                        "numero_cnj": "{param:numero_cnj}",
+                        "vara": "{param:vara}", "oab": "{param:oab}"}},
         # Ação definitiva: o agente PARA aqui e pede aprovação humana.
         {"ferramenta": "protocolar_simulado",
          "argumentos": {"descricao": "protocolar petição de habilitação "
-                        "(simulado)", "arquivo": "minuta-habilitacao.md"}},
+                        "(simulado)",
+                        "arquivo": "pacote-habilitacao/"
+                                   "minuta-habilitacao.md"}},
     ]
 
 
@@ -77,19 +92,26 @@ def _relatorio(p: dict) -> list[dict]:
          "argumentos": {"movimentacoes": "{param:movimentacoes}"}},
         {"ferramenta": "explicar_cnj",
          "argumentos": {"numero": "{param:numero_cnj}"}},
+        {"ferramenta": "consultar_processo_esteira",
+         "argumentos": {"numero": "{param:numero_cnj}"}},
     ]
 
 
 PLAYBOOKS: dict[str, dict] = {
     "preparar-habilitacao": {
-        "descricao": "Prepara habilitação de cliente fictício: confere "
-                     "documentos, valida CNJ, gera minuta e pausa para "
-                     "aprovação antes do protocolo (simulado).",
+        "descricao": "Esteira de habilitação: checklist no RAG, "
+                     "valida CNJ, consulta andamento, analisa "
+                     "documentos, gera minuta e pacote conferido, e "
+                     "pausa para aprovação antes do protocolo "
+                     "(simulado).",
         "parametros_padrao": dict(CLIENTE_FICTICIO),
         "plano": _habilitacao,
-        "allowlist": ["consultar_checklist", "validar_cnj",
-                      "explicar_cnj", "conferir_documentos",
-                      "gerar_minuta_habilitacao", "protocolar_simulado"],
+        "allowlist": ["perguntar_rag_esteira", "validar_cnj",
+                      "explicar_cnj", "consultar_processo_esteira",
+                      "analisar_documentos",
+                      "gerar_minuta_habilitacao",
+                      "montar_pacote_habilitacao",
+                      "protocolar_simulado"],
     },
     "triagem-intimacoes": {
         "descricao": "Classifica intimações fictícias por urgência/prazo "
@@ -106,7 +128,8 @@ PLAYBOOKS: dict[str, dict] = {
                               "numero_cnj":
                               CLIENTE_FICTICIO["numero_cnj"]},
         "plano": _relatorio,
-        "allowlist": ["resumir_andamento", "explicar_cnj"],
+        "allowlist": ["resumir_andamento", "explicar_cnj",
+                      "consultar_processo_esteira"],
     },
 }
 

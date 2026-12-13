@@ -1,0 +1,8 @@
+DOCUMENTO DO CLIENTE FICTÍCIO — exemplo da esteira, dados inventados.
+
+Nome: Maria Exemplo Fictícia
+CPF: 111.444.777-35
+RG: 00.000.000-0 (fictício)
+
+Documento de identificação fictício, apenas para demonstrar a leitura
+e a extração de campos da esteira. Não corresponde a pessoa real.
