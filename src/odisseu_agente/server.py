@@ -18,8 +18,7 @@ except ImportError:  # SDK MCP 1.x
     from mcp.server.fastmcp import FastMCP
 
 from .agente import Agente
-from .ferramentas import registro_padrao
-from .mcp_externo import ferramentas_dos_irmaos
+from .esteira import registro_esteira
 from .planejador import planejador_padrao
 from .playbooks import PLAYBOOKS, montar
 
@@ -30,7 +29,7 @@ _agente: Agente | None = None
 def _obter_agente() -> Agente:
     global _agente
     if _agente is None:
-        ferramentas = {**registro_padrao(), **ferramentas_dos_irmaos()}
+        ferramentas = registro_esteira()
         _agente = Agente(
             db=os.environ.get("ODISSEU_AGENTE_DB", "odisseu-agente.db"),
             pasta_trabalho=os.environ.get("ODISSEU_AGENTE_TRABALHO",
@@ -64,15 +63,16 @@ def status_tarefa(id: str) -> dict:
 
 
 @mcp.tool()
-def aprovar_tarefa(id: str) -> dict:
-    """Aprova a ação definitiva pendente e conclui a tarefa."""
-    return _obter_agente().aprovar(id)
+def aprovar_tarefa(id: str, aprovador: str = "") -> dict:
+    """Aprova a ação definitiva pendente (aprovador identificado)."""
+    return _obter_agente().aprovar(id, aprovador=aprovador)
 
 
 @mcp.tool()
-def rejeitar_tarefa(id: str, motivo: str = "") -> dict:
+def rejeitar_tarefa(id: str, motivo: str = "",
+                    aprovador: str = "") -> dict:
     """Rejeita a ação definitiva pendente; nada é executado."""
-    return _obter_agente().rejeitar(id, motivo)
+    return _obter_agente().rejeitar(id, motivo, aprovador=aprovador)
 
 
 def main() -> None:  # pragma: no cover

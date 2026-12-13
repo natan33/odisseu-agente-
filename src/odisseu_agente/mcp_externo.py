@@ -34,16 +34,21 @@ def _transporte_mcp(comando: list[str], ferramenta: str,
         from mcp import ClientSession, StdioServerParameters
         from mcp.client.stdio import stdio_client
 
+        # env herdado: ODISSEU_RAG_DB, DATAJUD_API_KEY etc. precisam
+        # chegar ao servidor irmão.
         params = StdioServerParameters(command=comando[0],
-                                       args=comando[1:])
+                                       args=comando[1:],
+                                       env=dict(os.environ))
         async with stdio_client(params) as (leitura, escrita):
             async with ClientSession(leitura, escrita) as sessao:
                 await sessao.initialize()
                 resultado = await sessao.call_tool(ferramenta, argumentos)
                 textos = [c.text for c in resultado.content
                           if getattr(c, "type", "") == "text"]
-                return {"conteudo": textos,
-                        "erro": bool(resultado.isError)}
+                erro = getattr(resultado, "is_error", None)
+                if erro is None:  # SDK MCP 1.x
+                    erro = getattr(resultado, "isError", False)
+                return {"conteudo": textos, "erro": bool(erro)}
 
     return asyncio.run(_chamar())
 

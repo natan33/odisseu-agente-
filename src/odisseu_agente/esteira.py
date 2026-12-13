@@ -123,6 +123,10 @@ def consultar_processo_esteira(numero: str,
                            f"({type(exc).__name__}); andamento não "
                            "consultado"]}
     avisos: list[str] = []
+    if isinstance(consulta, dict) and consulta.get("erro"):
+        avisos.append("andamento indisponível nesta chamada "
+                      "(odisseu-jud-mcp/DataJud retornou erro); "
+                      "conferir na consulta oficial do tribunal")
     publicacoes = None
     try:
         publicacoes = _chamar(comando, "consultar_publicacoes",
