@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "odisseu-agente"
-version = "0.1.0"
+version = "0.2.0"
 description = "Agente de automação jurídica em Python, gratuito e local: planeja, executa com ferramentas, registra cada passo e para para aprovação humana antes de ação definitiva"
 readme = "README.md"
 license = { text = "MIT" }
@@ -15,6 +15,8 @@ dependencies = ["mcp>=1.0"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
+pdf = ["pypdf>=4"]
+cripto = ["cryptography>=42"]
 
 [project.scripts]
 odisseu-agente = "odisseu_agente.cli:main"
