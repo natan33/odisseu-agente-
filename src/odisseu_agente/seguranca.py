@@ -51,6 +51,15 @@ _RE_DIGITOS = re.compile(r"\b\d{11}\b|\b\d{14}\b")
 _RE_EMAIL = re.compile(r"\b[\w.+-]+@[\w-]+\.[\w.-]+\b")
 _RE_TELEFONE = re.compile(r"\(?\b\d{2}\)?\s?9?\d{4}-\d{4}\b")
 _RE_RG = re.compile(r"(?i)\bRG[:\s]*\d{1,2}\.?\d{3}\.?\d{3}-?[\dXx]\b")
+# Nome só após rótulo explícito (Nome:/Cliente:/Outorgante:), para não
+# mutilar texto jurídico comum ("art. 272 do CPC" fica intacto).
+_RE_NOME_ROTULO = re.compile(
+    r"(?i)\b(nome|cliente|outorgante|requerente|parte)\"?\s*:\s*\"?"
+    r"([A-ZÀ-Ú][\wÀ-ú']+(?:\s+(?:de|da|do|das|dos|e)\s+"
+    r"[A-ZÀ-Ú][\wÀ-ú']+|\s+[A-ZÀ-Ú][\wÀ-ú']+){1,5})")
+_RE_ENDERECO = re.compile(
+    r"(?i)\b(rua|avenida|av\.|travessa|alameda|estrada|rodovia)\s+"
+    r"[^,;\n]{3,60},\s*(?:n[ºo.]?\s*)?\d{1,6}\b")
 
 
 def mascarar_texto(texto: str) -> tuple[str, dict[str, int]]:
@@ -87,6 +96,14 @@ def mascarar_texto(texto: str) -> tuple[str, dict[str, int]]:
     texto = _RE_RG.sub(troca("rg", "[RG MASCARADO]"), texto)
     texto = _RE_TELEFONE.sub(troca("telefone", "[TELEFONE MASCARADO]"), texto)
     texto = _RE_DIGITOS.sub(_digitos, texto)
+
+    def _nome(m: re.Match) -> str:
+        contagem["nome"] = contagem.get("nome", 0) + 1
+        return f"{m.group(1)}: [NOME MASCARADO]"
+
+    texto = _RE_NOME_ROTULO.sub(_nome, texto)
+    texto = _RE_ENDERECO.sub(
+        troca("endereco", "[ENDEREÇO MASCARADO]"), texto)
     return texto, contagem
 
 
