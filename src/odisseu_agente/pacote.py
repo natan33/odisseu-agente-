@@ -25,6 +25,7 @@ import unicodedata
 from pathlib import Path
 
 from .ferramentas import validar_cnj
+from .normalizacao_vara import revisar_numero_vara
 from .seguranca import mascarar
 
 _RE_PLACEHOLDER_CHAVES = re.compile(r"\{\{[^{}]+\}\}")
@@ -84,10 +85,24 @@ def conferencia_final(texto_minuta: str, numero_cnj: str, vara: str,
             or _RE_PLACEHOLDER_COLCHETES.search(vara_limpa):
         erros.append(_item("vara_ausente",
                            "vara não preenchida (vazia ou placeholder)"))
-    elif _normalizar(vara_limpa) not in norm:
-        avisos.append(_item("vara_nao_citada",
-                            f"vara informada ({vara_limpa}) não aparece "
-                            "literalmente na minuta; conferir"))
+    else:
+        revisao = revisar_numero_vara(vara_limpa)
+        if revisao.situacao == "ambiguo":
+            erros.append(_item(
+                "vara_ambigua",
+                f"vara com mais de um ordinal ({vara_limpa}); "
+                f"{revisao.justificativa} — revisão humana, "
+                "sem escolha automática"))
+        elif revisao.situacao == "vazio" and re.search(r"\d", vara_limpa):
+            erros.append(_item(
+                "vara_sem_numero",
+                f"número da vara não aproveitável ({vara_limpa}); "
+                f"{revisao.justificativa}"))
+        elif _normalizar(vara_limpa) not in norm and not (
+                revisao.numero and revisao.numero in texto):
+            avisos.append(_item("vara_nao_citada",
+                                f"vara informada ({vara_limpa}) não aparece "
+                                "literalmente na minuta; conferir"))
 
     oab_limpa = (oab or "").strip()
     if not oab_limpa or any(p in oab_limpa.lower()
